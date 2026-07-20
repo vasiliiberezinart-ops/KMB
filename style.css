@@ -1,0 +1,317 @@
+/* ============================================================
+   КМБ — Креатив Мерч Бюро
+   Apple-структура (просторные полноэкранные секции, плавный
+   scroll-reveal) × арт-хаус цветокоррекция (приглушённый тёплый
+   дуотон, как плёнка).
+   Типографика 2026: Unbounded (широкий display, кириллица) +
+   Inter Tight (нео-гротеск, текст) + JetBrains Mono (лейблы).
+   ============================================================ */
+
+:root{
+  --bg:      #0b0b0a;
+  --ink:     #f3efe6;
+  --ink-dim: rgba(243,239,230,.62);
+  --accent:  #c9a876;
+  --line:    rgba(243,239,230,.14);
+  --gutter:  clamp(20px, 5vw, 72px);
+  --maxw:    880px;
+  --ease:    cubic-bezier(.16,.84,.28,1);
+  --font-display:'Unbounded', 'Inter Tight', sans-serif;
+  --font-body:'Inter Tight', 'Inter', -apple-system, sans-serif;
+  --font-mono:'JetBrains Mono', 'SF Mono', monospace;
+}
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+html{ background:var(--bg); scroll-behavior:smooth; }
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-weight:400;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+.wrap{ max-width:1200px; margin:0 auto; padding:0 var(--gutter); }
+
+em{ font-style:normal; color:var(--accent); }
+
+a{ color:inherit; text-decoration:none; }
+
+::selection{ background:var(--accent); color:var(--bg); }
+
+/* ---------- nav (Apple-style translucent blur bar) ---------- */
+.nav{
+  position:fixed;
+  top:0; left:0; right:0;
+  z-index:100;
+  background:rgba(11,11,10,.5);
+  backdrop-filter:blur(16px) saturate(1.4);
+  -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  border-bottom:1px solid var(--line);
+}
+.nav-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:24px;
+  padding-block:16px;
+}
+.nav-logo{
+  font-family:var(--font-display);
+  font-weight:500;
+  font-size:1.05rem;
+  letter-spacing:.06em;
+}
+.nav-links{
+  display:flex;
+  gap:clamp(16px, 2.2vw, 34px);
+  font-size:.8rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+.nav-links a{ transition:color .3s var(--ease); }
+.nav-links a:hover{ color:var(--ink); }
+.nav-cta{
+  font-family:var(--font-mono);
+  font-size:.78rem;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--accent);
+  white-space:nowrap;
+}
+@media (max-width:720px){ .nav-links{ display:none; } }
+
+/* ---------- reveal-on-scroll (varied per element type) ---------- */
+[data-reveal]{
+  opacity:0;
+  transform:translateY(34px);
+  transition:opacity 1.1s var(--ease), transform 1.1s var(--ease);
+}
+[data-reveal].is-visible{ opacity:1; transform:translateY(0); }
+
+/* quiet fade-only cue for small labels */
+.kicker[data-reveal]{ transform:translateY(10px); }
+
+/* big display headlines get a slower scale+rise, more cinematic */
+.display[data-reveal],
+.statement[data-reveal]{
+  transform:translateY(28px) scale(.96);
+  transition:opacity 1.4s var(--ease), transform 1.4s var(--ease);
+}
+.display[data-reveal].is-visible,
+.statement[data-reveal].is-visible{ transform:translateY(0) scale(1); }
+
+/* list items cascade in individually (each <li> is its own [data-reveal]) */
+.pill-list li[data-reveal],
+.process li[data-reveal],
+.service-list li[data-reveal]{
+  transform:translateY(18px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce){
+  [data-reveal]{ transition-duration:.01ms !important; }
+}
+
+/* ---------- full-screen sections ---------- */
+.screen{
+  position:relative;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:140px var(--gutter);
+  overflow:hidden;
+  isolation:isolate;
+}
+@keyframes kenburns{
+  from{ transform:scale(1.04); }
+  to{ transform:scale(1.15); }
+}
+.screen[style*="--bg-img"]::before{
+  content:'';
+  position:absolute; inset:0;
+  z-index:-2;
+  background-image:var(--bg-img);
+  background-size:cover;
+  background-position:var(--bg-pos, center);
+  filter:grayscale(.9) sepia(.22) saturate(1.15) contrast(1.15) brightness(.5);
+  transform:scale(1.04);
+  animation:kenburns 28s ease-in-out infinite alternate;
+}
+/* vary duration/direction per section so the slow zoom doesn't feel mechanically identical */
+.screen:nth-of-type(3n+1)[style*="--bg-img"]::before{ animation-duration:34s; }
+.screen:nth-of-type(3n+2)[style*="--bg-img"]::before{ animation-duration:22s; animation-direction:alternate-reverse; }
+
+@media (prefers-reduced-motion: reduce){
+  .screen[style*="--bg-img"]::before{ animation:none; }
+}
+.scrim{
+  position:absolute; inset:0;
+  z-index:-1;
+  background:linear-gradient(180deg, rgba(11,11,10,.35) 0%, rgba(11,11,10,.65) 55%, var(--bg) 100%);
+}
+.scrim--soft{
+  background:radial-gradient(ellipse at center, rgba(11,11,10,.25) 0%, var(--bg) 88%);
+}
+.screen--principle::before{
+  /* concert.jpg has very strong red stage-light saturation; the shared
+     filter's residual 10% saturation still reads as a red cast, so this
+     section needs full desaturation before the shared sepia warmth to
+     match the neutral charcoal grade every other section has. */
+  filter:grayscale(1) sepia(.18) saturate(1.05) contrast(1.2) brightness(.5);
+}
+.scrim--dark{
+  background:linear-gradient(180deg, rgba(11,11,10,.7) 0%, rgba(11,11,10,.82) 55%, var(--bg) 100%);
+}
+
+.screen-content{
+  position:relative;
+  max-width:var(--maxw);
+  text-align:center;
+}
+
+.screen--text .screen-content{ max-width:800px; }
+
+/* ---------- typography ---------- */
+.kicker{
+  font-family:var(--font-mono);
+  font-size:.74rem;
+  font-weight:400;
+  text-transform:uppercase;
+  letter-spacing:.32em;
+  color:var(--accent);
+  margin-bottom:2em;
+}
+
+.display{
+  font-family:var(--font-display);
+  font-size:clamp(2.8rem, 9vw, 6.4rem);
+  font-weight:600;
+  line-height:1.04;
+  letter-spacing:-.01em;
+  margin-bottom:.5em;
+}
+.display--md{ font-size:clamp(1.9rem, 5vw, 3.4rem); font-weight:500; }
+
+.statement{
+  font-size:clamp(1.5rem, 3.6vw, 2.5rem);
+  font-weight:500;
+  line-height:1.3;
+  letter-spacing:-.015em;
+  margin-bottom:.7em;
+}
+.statement--sm{ font-size:clamp(1.3rem, 3vw, 2rem); }
+
+.lede{
+  font-size:clamp(1.05rem, 1.8vw, 1.3rem);
+  font-weight:300;
+  max-width:44ch;
+  margin:0 auto .5em;
+}
+.lede--muted{ color:var(--ink-dim); }
+
+/* ---------- pill list (Мерч) ---------- */
+.pill-list{
+  list-style:none;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:.6em .7em;
+  margin-top:2em;
+}
+.pill-list li{
+  border:1px solid var(--line);
+  padding:.6em 1.3em;
+  border-radius:999px;
+  font-family:var(--font-mono);
+  font-size:.78rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  transition:border-color .3s var(--ease), color .3s var(--ease);
+}
+.pill-list li:hover{ border-color:var(--accent); color:var(--ink); }
+
+/* ---------- process steps (Бюро) ---------- */
+.process{
+  list-style:none;
+  margin-top:2.2em;
+  display:inline-flex;
+  flex-direction:column;
+  gap:0;
+  text-align:left;
+}
+.process li{
+  display:flex;
+  align-items:baseline;
+  gap:1.4em;
+  padding:.7em 0;
+  border-bottom:1px solid var(--line);
+  font-size:clamp(1.05rem, 2.2vw, 1.45rem);
+  font-weight:400;
+}
+.process li span{
+  font-family:var(--font-mono);
+  color:var(--accent);
+  font-size:.68em;
+  min-width:2.4ch;
+}
+
+/* ---------- service list ---------- */
+.service-list{
+  list-style:none;
+  margin-top:1.6em;
+  display:flex;
+  flex-direction:column;
+  gap:0;
+}
+.service-list li{
+  padding:.85em 0;
+  border-bottom:1px solid var(--line);
+  font-family:var(--font-display);
+  font-size:clamp(1.05rem, 2.4vw, 1.6rem);
+  font-weight:400;
+}
+
+/* ---------- principle ---------- */
+.screen--principle .statement{ font-size:clamp(1.7rem, 4.2vw, 3rem); }
+
+/* ---------- CTA button ---------- */
+.btn{
+  display:inline-block;
+  margin-top:1.4em;
+  border:1px solid var(--accent);
+  color:var(--accent);
+  padding:1.1em 2.8em;
+  border-radius:999px;
+  font-family:var(--font-mono);
+  font-size:.85rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  transition:background .35s var(--ease), color .35s var(--ease);
+}
+.btn:hover{ background:var(--accent); color:var(--bg); }
+
+/* ---------- footer ---------- */
+.site-footer{ padding:32px 0; border-top:1px solid var(--line); }
+.footer-row{
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  font-family:var(--font-mono);
+  font-size:.74rem;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+}
+
+@media (max-width:600px){
+  .footer-row{ flex-direction:column; gap:6px; text-align:center; }
+}
